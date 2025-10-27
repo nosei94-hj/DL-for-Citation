@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>디지털 리터러시: 출처 표기 도우미</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://cdn.skypack.dev/react@18.2.0",
+    "react-dom/client": "https://cdn.skypack.dev/react-dom@18.2.0/client",
+    "react-chartjs-2": "https://cdn.skypack.dev/react-chartjs-2@5.2.0",
+    "chart.js": "https://cdn.skypack.dev/chart.js@4.4.2"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-neutral-50 text-neutral-800">
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useCallback, useMemo } from 'react';
+        import ReactDOM from 'react-dom/client';
+        import { Doughnut } from 'react-chartjs-2';
+        import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+
+        ChartJS.register(ArcElement, Tooltip, Legend);
+
+        // --- Component: CitationChart ---
+        const CitationChart = () => {
+            const data = {
+                labels: ['1. 누가?', '2. 무엇을?', '3. 어디서?', '4. 주소는? (URL)'],
+                datasets: [{
+                    label: '출처 표기 요소',
+                    data: [1, 1, 1, 1],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.7)', 'rgba(5, 150, 105, 0.7)',
+                        'rgba(4, 120, 87, 0.7)', 'rgba(6, 95, 70, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(16, 185, 129, 1)', 'rgba(5, 150, 105, 1)',
+                        'rgba(4, 120, 87, 1)', 'rgba(6, 95, 70, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            };
+            const options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 14 } } },
+                    tooltip: {
+                        titleFont: { size: 16 }, bodyFont: { size: 14 },
+                        callbacks: { label: (context) => ` ${context.label}: 똑같이 중요해요!` }
+                    }
+                }
+            };
+            return <Doughnut data={data} options={options} />;
+        };
+
+        // --- Component: Footer ---
+        const Footer = () => (
+            <footer className="text-center py-6 mt-8 bg-neutral-100 border-t border-neutral-200">
+                <p className="text-neutral-500">이 페이지는 디지털 리터러시 교육을 위해 제작되었습니다.</p>
+            </footer>
+        );
+
+        // --- Component: Header ---
+        const NavButton = ({ target, text, activeSection, onClick }) => {
+            const isActive = activeSection === target;
+            const baseClasses = 'nav-link text-sm md:text-base py-2 px-3 md:px-5 rounded-full font-semibold transition-all duration-300';
+            const activeClasses = 'bg-emerald-600 text-white shadow-md';
+            const inactiveClasses = 'text-neutral-700 bg-white shadow-sm hover:bg-neutral-200';
+            return (
+                <button onClick={() => onClick(target)} className={`${baseClasses} ${isActive ? activeClasses : inactiveClasses}`}>
+                    {text}
+                </button>
+            );
+        };
+        const Header = ({ activeSection, onNavClick }) => (
+            <header className="bg-white shadow-sm sticky top-0 z-10">
+                <div className="max-w-6xl mx-auto px-4 py-4">
+                    <h1 className="text-2xl md:text-3xl font-bold text-center text-emerald-700">
+                        📝 디지털 리터러시: 출처 표기 도우미
+                    </h1>
+                </div>
+                <nav className="bg-neutral-100 py-3">
+                    <div className="max-w-3xl mx-auto flex flex-wrap justify-center gap-2 md:gap-4 px-4">
+                        <NavButton target="intro" text="1. 왜? (핵심 요소)" activeSection={activeSection} onClick={onNavClick} />
+                        <NavButton target="practice" text="2. 실습! (출처 생성기)" activeSection={activeSection} onClick={onNavClick} />
+                        <NavButton target="sources" text="3. 착한 자료 (리소스)" activeSection={activeSection} onClick={onNavClick} />
+                        <NavButton target="checklist" text="4. 자가 점검" activeSection={activeSection} onClick={onNavClick} />
+                    </div>
+                </nav>
+            </header>
+        );
+
+        // --- Component: SectionIntro ---
+        const InfoCard = ({ title, description }) => (
+            <div className="bg-white p-5 rounded-lg shadow-sm border border-neutral-200">
+                <h3 className="font-bold text-lg text-emerald-600">{title}</h3>
+                <p className="text-neutral-600">{description}</p>
+            </div>
+        );
+        const SectionIntro = ({ id }) => (
+            <section id={id} className="space-y-8">
+                <div className="bg-white p-6 rounded-lg shadow-md">
+                    <h2 className="text-2xl font-bold text-emerald-700 mb-3">📌 목표: 올바른 디지털 시민으로 거듭나기!</h2>
+                    <p className="text-lg text-neutral-600">
+                        홈페이지에 사용된 모든 자료(글, 이미지, 동영상 등)의 출처를 정확하게 기록하여 저작권을 존중하고, 내 작품의 신뢰성을 높이는 방법을 배워봅니다. 이 섹션에서는 출처 표기에 꼭 필요한 <strong>4가지 핵심 요소</strong>를 소개합니다.
+                    </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div className="space-y-4">
+                        <InfoCard title="1. 누가?" description="자료를 만든 사람/채널/기관 (예: 김철수, NASA)" />
+                        <InfoCard title="2. 무엇을?" description="자료의 제목 (예: '미래 도시 건설 기술')" />
+                        <InfoCard title="3. 어디서?" description="자료가 있는 웹사이트/플랫폼 (예: 네이버 블로그, YouTube)" />
+                        <InfoCard title="4. 주소는? (URL)" description="자료의 정확한 인터넷 주소 (예: https://...)" />
+                    </div>
+                    <div className="bg-white p-6 rounded-lg shadow-md">
+                        <h3 className="text-xl font-semibold text-center text-neutral-700 mb-4">완벽한 출처 표기의 4요소</h3>
+                        <p className="text-center text-neutral-600 mb-4">
+                            이 4가지 요소가 모여 하나의 완벽한 출처 표기를 이룹니다. 모두 똑같이 중요해요!
+                        </p>
+                        <div className="relative w-full max-w-[450px] mx-auto h-[300px] md:h-[350px]">
+                            <CitationChart />
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        // --- Component: SectionPractice ---
+        const placeholders = {
+            image: { who: '저작자 / 사이트 (예: 픽사베이)', what: '이미지 제목 / 설명 (예: 서울 야경)', where: '웹사이트 이름 (예: Pixabay)', url: 'https://pixabay.com/photo/...' },
+            text: { who: '작성자 / 기관 (예: 이지성 기자)', what: '글/페이지 제목 (예: AI의 미래)', where: '웹사이트 이름 (예: 동아 사이언스)', url: 'https://www.donga.com/article/...' },
+            video: { who: '채널 이름 (예: 코딩 마스터)', what: '동영상 제목 (예: HTML 기초 1시간 완성)', where: '플랫폼 (예: YouTube)', url: 'https://youtu.be/...' }
+        };
+        const SectionPractice = ({ id }) => {
+            const [sourceType, setSourceType] = useState('image');
+            const [inputs, setInputs] = useState({ who: '', what: '', where: '', url: '' });
+
+            const handleInputChange = useCallback((e) => {
+                const { name, value } = e.target;
+                setInputs(prev => ({ ...prev, [name]: value }));
+            }, []);
+
+            const previewHtml = useMemo(() => {
+                const who = inputs.who.trim() || `[${placeholders[sourceType].who.split(' (')[0]}]`;
+                const what = inputs.what.trim() || `[${placeholders[sourceType].what.split(' (')[0]}]`;
+                const where = inputs.where.trim() || `[${placeholders[sourceType].where.split(' (')[0]}]`;
+                const url = inputs.url.trim() || '#';
+                let htmlString = '';
+                if (sourceType === 'image') htmlString = `<strong>[${what}]</strong>, 출처: <strong>${who} (${where})</strong> (<a href="${url}" target="_blank" class="text-emerald-600 underline">URL</a>)`;
+                else if (sourceType === 'text') htmlString = `<strong>${who}</strong>, "<strong>${what}</strong>", <strong>${where}</strong>, (<a href="${url}" target="_blank" class="text-emerald-600 underline">URL</a>)`;
+                else if (sourceType === 'video') htmlString = `"<strong>${what}</strong>", <strong>${who}</strong> 채널 (${where}), (<a href="${url}" target="_blank" class="text-emerald-600 underline">URL</a>)`;
+                return { __html: htmlString };
+            }, [inputs, sourceType]);
+
+            return (
+                <section id={id} className="space-y-6">
+                    <div className="bg-white p-6 rounded-lg shadow-md">
+                        <h2 className="text-2xl font-bold text-emerald-700 mb-3">🛠️ 실습! 나만의 출처 생성기</h2>
+                        <p className="text-lg text-neutral-600">
+                            자료 유형을 선택하고 4가지 핵심 정보를 입력하면, 홈페이지에 바로 복사해서 붙여넣을 수 있는 <strong>출처 표기</strong>를 자동으로 만들어 줍니다!
+                        </p>
+                    </div>
+                    <div className="bg-white p-6 rounded-lg shadow-md">
+                        <div className="mb-5">
+                            <h3 className="text-lg font-semibold mb-3">1. 자료 유형 선택:</h3>
+                            <div className="flex flex-wrap gap-3">
+                                {['image', 'text', 'video'].map(type => (
+                                    <button key={type} onClick={() => setSourceType(type)}
+                                        className={`py-2 px-5 rounded-full font-semibold text-base shadow-sm transition-all duration-300 ${sourceType === type ? 'bg-emerald-600 text-white' : 'bg-white text-neutral-700 hover:bg-neutral-100'}`}>
+                                        {type === 'image' && '🖼️ 이미지/사진'}
+                                        {type === 'text' && '✍️ 글/정보'}
+                                        {type === 'video' && '▶️ 유튜브 동영상'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="mb-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {(Object.keys(inputs)).map((key, index) => {
+                                const labels = ['1. 누가? (저작자/사이트)', '2. 무엇을? (제목/설명)', '3. 어디서? (웹사이트 이름)', '4. 주소는? (URL)'];
+                                return (
+                                    <div key={key}>
+                                        <label htmlFor={`input-${key}`} className="block text-sm font-medium text-neutral-700 mb-1">{labels[index]}</label>
+                                        <input type={key === 'url' ? 'url' : 'text'} id={`input-${key}`} name={key} value={inputs[key]}
+                                            onChange={handleInputChange} placeholder={placeholders[sourceType][key]}
+                                            className="w-full p-2 border border-neutral-300 rounded-md shadow-sm focus:ring-emerald-500 focus:border-emerald-500" />
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold mb-3">✅ 자동 생성된 출처 표기 (복사해서 사용하세요!)</h3>
+                            <div className="w-full p-4 bg-neutral-100 border-l-4 border-emerald-500 rounded-r-md min-h-[50px] text-neutral-700 font-mono text-sm md:text-base"
+                                dangerouslySetInnerHTML={previewHtml} />
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+        
+        // --- Component: SectionSources ---
+        const SourceCard = ({ title, summary, children }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <div className="bg-white rounded-lg shadow-md overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-lg"
+                    onClick={() => setIsOpen(!isOpen)}>
+                    <div className="p-5">
+                        <h3 className="text-xl font-bold text-emerald-700 mb-2">{title}</h3>
+                        <p className="text-neutral-600">{summary}</p>
+                    </div>
+                    {isOpen && <div className="p-5 bg-neutral-50 border-t border-neutral-200">{children}</div>}
+                </div>
+            );
+        };
+        const SectionSources = ({ id }) => (
+            <section id={id} className="space-y-6">
+                <div className="bg-white p-6 rounded-lg shadow-md">
+                    <h2 className="text-2xl font-bold text-emerald-700 mb-3">🌟 저작권 걱정 없는 '착한 자료'</h2>
+                    <p className="text-lg text-neutral-600">
+                        출처만 잘 밝히면 대부분 자유롭게 사용할 수 있는 '착한 자료'의 종류를 소개합니다. 카드를 클릭해서 자세한 설명을 확인해 보세요.
+                    </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <SourceCard title="CCL (Creative Commons License)" summary="저작자가 미리 사용 조건을 정해둔 자료입니다. '저작자 표시' 조건만 지키면 OK!">
+                        <p className="text-sm text-neutral-600">Flickr, 블로그, 위키백과 등 많은 곳에서 이 마크를 볼 수 있습니다. 사용하기 전에 '비영리', '변경 금지' 같은 추가 조건이 있는지 꼭 확인하세요.</p>
+                    </SourceCard>
+                    <SourceCard title="공공누리 (Korea Open Gov License)" summary="정부나 공공기관이 만든 공공 저작물입니다. 출처 표기는 필수!">
+                        <p className="text-sm text-neutral-600">공공기관 홈페이지, 정책 자료, 문화재 사진 등에서 찾을 수 있습니다. '공공누리 제1유형'은 출처만 밝히면 상업적으로도 이용 가능합니다.</p>
+                    </SourceCard>
+                    <SourceCard title="무료 이미지 사이트" summary="처음부터 상업적 이용까지 허락한 고마운 사이트들입니다.">
+                        <p className="text-sm text-neutral-600"><strong>Unsplash, Pixabay, Pexels</strong> 등이 대표적입니다. 이곳의 자료도 출처를 밝혀주는 것이 좋지만, 사이트 정책에 따라 필수는 아닐 수도 있습니다. 그래도 우리는 배우는 입장이니 꼭 밝혀줍시다!</p>
+                    </SourceCard>
+                </div>
+            </section>
+        );
+
+        // --- Component: SectionChecklist ---
+        const ChecklistItem = ({ children }) => (
+            <label className="flex items-center p-4 rounded-lg bg-neutral-50 border border-neutral-200 hover:bg-neutral-100 transition-all duration-200 cursor-pointer">
+                <input type="checkbox" className="h-5 w-5 rounded text-emerald-600 border-neutral-300 focus:ring-emerald-500" />
+                <span className="ml-3 text-lg text-neutral-700">{children}</span>
+            </label>
+        );
+        const SectionChecklist = ({ id }) => (
+            <section id={id} className="space-y-6">
+                <div className="bg-white p-6 rounded-lg shadow-md">
+                    <h2 className="text-2xl font-bold text-emerald-700 mb-3">✅ 최종! 자가 점검 (Self-Check)</h2>
+                    <p className="text-lg text-neutral-600">
+                        홈페이지를 공개하기 전, 마지막으로 점검해 보세요. 아래 항목들을 모두 완료했다면, 당신은 훌륭한 디지털 시민입니다!
+                    </p>
+                </div>
+                <div className="bg-white p-6 rounded-lg shadow-md space-y-4">
+                    <ChecklistItem>내가 사용한 모든 자료(이미지, 글, 동영상)의 URL 주소를 빠짐없이 기록했다.</ChecklistItem>
+                    <ChecklistItem>사용한 자료가 '착한 자료'인지(CCL, 공공누리 등), '위험 자료'인지 확인했다.</ChecklistItem>
+                    <ChecklistItem>만약 출처가 불분명한 '위험 자료'가 있다면, '착한 자료'로 교체했다.</ChecklistItem>
+                    <ChecklistItem>내 홈페이지의 자료 아래, 또는 '출처' 페이지에 간결한 출처 표기를 완료했다.</ChecklistItem>
+                </div>
+            </section>
+        );
+
+        // --- Main App Component ---
+        const App = () => {
+            const [activeSection, setActiveSection] = useState('intro');
+            const handleNavClick = useCallback((section) => {
+                setActiveSection(section);
+                window.scrollTo(0, 0);
+            }, []);
+
+            const renderSection = () => {
+                switch (activeSection) {
+                    case 'intro': return <SectionIntro id="section-intro" />;
+                    case 'practice': return <SectionPractice id="section-practice" />;
+                    case 'sources': return <SectionSources id="section-sources" />;
+                    case 'checklist': return <SectionChecklist id="section-checklist" />;
+                    default: return <SectionIntro id="section-intro" />;
+                }
+            };
+
+            return (
+                <React.Fragment>
+                    <Header activeSection={activeSection} onNavClick={handleNavClick} />
+                    <main id="content" className="max-w-5xl mx-auto p-4 md:p-8">
+                        {renderSection()}
+                    </main>
+                    <Footer />
+                </React.Fragment>
+            );
+        };
+        
+        // --- Render the App ---
+        const rootElement = document.getElementById('root');
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(<App />);
+
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

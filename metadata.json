@@ -1,0 +1,5 @@
+{
+  "name": "Digital Literacy: Citation Helper",
+  "description": "An interactive web application to help users learn about and generate proper citations for digital sources. It includes educational sections on citation elements, an interactive citation generator, information on copyright-friendly resources, and a self-checklist.",
+  "requestFramePermissions": []
+}
